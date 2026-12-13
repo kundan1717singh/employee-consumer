@@ -1,0 +1,55 @@
+# Git
+.git/
+.gitignore
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# Employee data and performance files
+data/
+*.ndjson
+employees*.json
+docker-performance*.csv
+kafka-performance*.log
+
+# Application logs
+logs/
+*.log
+
+# Environment variables and secrets
+.env
+.env.*
+*.env
+secrets/
+*.pem
+*.key
+*.p12
+*.jks
+
+# Local configurations
+**/application-local.yml
+**/application-local.yaml
+**/application-local.properties
+
+# Maven build output
+target/*
+!target/*.jar
+
+# Documentation
+*.md
+*.docx
+*.pdf
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# JVM generated files
+*.hprof
+hs_err_pid*
+replay_pid*

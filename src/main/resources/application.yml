@@ -1,0 +1,90 @@
+spring:
+  application:
+    name: employee-consumer
+
+  # PostgreSQL database configuration
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/employee_db}
+    username: ${DB_USERNAME:employee_admin}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
+    # HikariCP database connection pool
+    hikari:
+      pool-name: EmployeeConsumerPool
+      maximum-pool-size: 10
+      minimum-idle: 3
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  # Kafka consumer configuration
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:127.0.0.1:9092,127.0.0.1:9094,127.0.0.1:9096}
+
+    consumer:
+      group-id: ${KAFKA_CONSUMER_GROUP_ID:employee-create-consumer-group}
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      max-poll-records: 1000
+
+      properties:
+        max.poll.interval.ms: 300000
+        session.timeout.ms: 45000
+        heartbeat.interval.ms: 15000
+
+    listener:
+      type: batch
+      ack-mode: manual_immediate
+      concurrency: 3
+
+    # Kafka producer configuration for DLT messages
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.apache.kafka.common.serialization.StringSerializer
+      acks: all
+      properties:
+        enable.idempotence: true
+
+# Embedded Tomcat configuration
+server:
+  port: ${SERVER_PORT:8082}
+
+# Application-specific configuration
+app:
+  kafka:
+    topic: ${EMPLOYEE_KAFKA_TOPIC:employee_create_event}
+
+# Actuator health, monitoring and Kubernetes probe configuration
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+  endpoint:
+    health:
+      show-details: always
+      show-components: always
+      probes:
+        enabled: true
+      group:
+        liveness:
+          include: livenessState
+        readiness:
+          include: readinessState,db,kafka
+
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+# Swagger and OpenAPI configuration
+springdoc:
+  show-actuator: true
+  api-docs:
+    enabled: ${SWAGGER_ENABLED:true}
+  swagger-ui:
+    enabled: ${SWAGGER_ENABLED:true}
+    disable-swagger-default-url: true
